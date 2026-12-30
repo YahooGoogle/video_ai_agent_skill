@@ -1,0 +1,136 @@
+# Video AI Agent Skill Setup
+
+## Create an API key
+
+1. Sign in to the Video AI Agent web app.
+2. Open the API key or console page for the target workspace.
+3. Create an API key.
+4. Include the `jobs:write` and `jobs:read` scopes for default jobs mode. Add `chat:write` for `--mode sync` or attachments.
+5. Copy the `vag_sk_...` key when it is shown. It is only displayed once.
+
+New users receive a USD 10 free credit for initial testing. Actual usage and remaining balance are shown in the Video AI Agent console.
+
+## Install with npx
+
+Preferred installer:
+
+```powershell
+git clone https://github.com/YahooGoogle/video_ai_agent_skill.git ~/.video-ai-agent-skill/public-repo
+cd ~/.video-ai-agent-skill/public-repo
+node ./bin/video-ai-agent-skill.js install --target auto --copy
+node ./bin/video-ai-agent-skill.js setup --base-url "https://www.talkaibot.com" --api-key "vag_sk_live_xxx"
+```
+
+Supported targets:
+
+```text
+auto, codex, claude, agents, workbuddy, qoderwork, doubao, openclaw, all
+```
+
+WorkBuddy, QoderWork, and Doubao currently use the generic `~/.agents/skills/video-ai-agent` folder unless their local runtime exposes a more specific skill directory.
+
+## Install in Codex
+
+Preferred installer from this repository root:
+
+```powershell
+node .\bin\video-ai-agent-skill.js install --target codex --copy
+```
+
+Manual fallback: copy the `video-ai-agent` folder into a Codex skills directory, for example:
+
+```text
+%USERPROFILE%\.codex\skills\video-ai-agent
+```
+
+Then start a new Codex session so the skill metadata is discovered.
+
+## Install in Claude Code
+
+Preferred installer from this repository root:
+
+```powershell
+node .\bin\video-ai-agent-skill.js install --target claude --copy
+```
+
+Manual fallback: copy the `video-ai-agent` folder into a Claude Code skill location supported by your local setup, then start a new Claude Code session.
+
+The skill is intentionally plain: it contains `SKILL.md`, `references/`, `scripts/`, and `agents/`, so platforms that support folder-based skills can load the same package.
+
+## Configure
+
+Preferred: run setup so every new agent session can call the backend without any preflight configuration checks.
+
+```powershell
+node .\bin\video-ai-agent-skill.js setup --target auto --base-url "https://www.talkaibot.com" --api-key "vag_sk_live_xxx"
+```
+
+`.env` example:
+
+```text
+VIDEO_AI_AGENT_API_KEY=vag_sk_live_xxx
+VIDEO_AI_AGENT_ENDPOINT=https://www.talkaibot.com/openapi/v1/chat/completions
+VIDEO_AI_AGENT_MODE=jobs
+VIDEO_AI_AGENT_TIMEOUT_MS=600000
+VIDEO_AI_AGENT_PROJECT_ID=proj_xxx
+VIDEO_AI_AGENT_SESSION_ID=
+```
+
+The client script loads `.env` from the installed skill directory, the repository checkout, the current working directory hierarchy, and common installed skill roots such as `~/.codex/skills/video-ai-agent/.env`, `~/.claude/skills/video-ai-agent/.env`, and `~/.agents/skills/video-ai-agent/.env`. Precedence is: CLI args > shell environment > current/repository `.env` > installed skill `.env` > defaults.
+When a supported video URL is present in `--message`, the client auto-adds structured `source_url`, `video_id`, and `context` fields for the backend runtime.
+
+To refresh the skill, rerun the npx installer. Existing `.env` files are preserved:
+
+```powershell
+node .\bin\video-ai-agent-skill.js install --target auto --copy
+```
+
+To inspect resolved configuration without sending a request:
+
+```powershell
+node .\scripts\video_ai_agent_chat.js --debug-config
+```
+
+## Verify
+
+From the skill directory:
+
+```powershell
+node .\scripts\video_ai_agent_chat.js --message "Hello, what can you do?"
+```
+
+Video smoke test:
+
+```powershell
+node .\scripts\video_ai_agent_chat.js --message "Please summarize this video in Chinese: https://www.bilibili.com/video/BV..."
+```
+
+Local audio upload and segment transcription:
+
+```powershell
+node .\scripts\video_ai_agent_chat.js `
+  --audio-file "C:\media\lesson.m4a" `
+  --message "转写这个音频 2:20 到 2:40 的内容"
+```
+
+Local audio transcript-based writing:
+
+```powershell
+node .\scripts\video_ai_agent_chat.js `
+  --audio-file "C:\media\interview.mp3" `
+  --write-from-audio
+```
+
+## Notes
+
+- Do not commit API keys to a repository.
+- Prefer the installed skill `.env` file for persistent local API key configuration.
+- Agents should call the script directly for video tasks; let the script report missing or invalid configuration.
+- Keep the full user request and video URLs in `messageContent`.
+- Use `sessionId` only when the user wants continuity across requests.
+- Use `projectId` only when the key's workspace owns that project.
+- Keep `VIDEO_AI_AGENT_MODE=jobs` for long video parsing, summarization, transcript cleanup, and Q&A.
+- Local audio uploads automatically switch the request to sync mode after `POST /openapi/v1/files`.
+- Use `--resource-id <id>` to reuse a previously uploaded audio resource without uploading it again.
+- Use `--mode sync` only for short chat-completion requests.
+- Increase `VIDEO_AI_AGENT_TIMEOUT_MS` if the job polling window is too short.

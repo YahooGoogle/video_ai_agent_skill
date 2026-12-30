@@ -1,0 +1,35 @@
+{
+  "name": "video-ai-agent-skill",
+  "version": "0.2.1",
+  "description": "Dependency-free installer and client for the Video AI Agent folder-based skill.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "video-ai-agent-skill": "bin/video-ai-agent-skill.js"
+  },
+  "files": [
+    "docs/install.md",
+    "docs/update.md",
+    "bin/video-ai-agent-skill.js",
+    "scripts/build_release_zip.js",
+    "scripts/video_ai_agent_chat.js",
+    "scripts/install_skill.py",
+    "video-ai-agent/.env.example",
+    "video-ai-agent/SKILL.md",
+    "video-ai-agent/agents/openai.yaml",
+    "video-ai-agent/references/setup.md",
+    "video-ai-agent/scripts/video_ai_agent_chat.js",
+    "video-ai-agent/scripts/video_ai_agent_chat.py",
+    "README.md",
+    "README_EN.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:zip": "node scripts/build_release_zip.js"
+  }
+}
